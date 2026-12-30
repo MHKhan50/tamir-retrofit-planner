@@ -1,0 +1,234 @@
+{
+  "_note": "Illustrative values for a first plan. Replace with a survey (U-values, areas), your current tariff and installer quotes. Degree-days: base 15.5 C, long-term typical. Carbon factors: approximate UK grid and gas factors. 'intermittency' scales continuous-heating demand to a typical heating pattern, as SAP does with its heating schedule.",
+  "degree_days": {
+    "Glasgow": 2600,
+    "Edinburgh": 2550,
+    "Aberdeen": 2750,
+    "Manchester": 2300,
+    "Birmingham": 2250,
+    "London": 2000,
+    "Cardiff": 2100,
+    "Belfast": 2450
+  },
+  "pv_kwh_per_kw": {
+    "Glasgow": 800,
+    "Edinburgh": 820,
+    "Aberdeen": 780,
+    "Manchester": 850,
+    "Birmingham": 900,
+    "London": 950,
+    "Cardiff": 950,
+    "Belfast": 820
+  },
+  "pv_self_use": 0.4,
+  "hot_water_kwh_per_m2": 25,
+  "prices": {
+    "gas": 0.065,
+    "electricity": 0.27,
+    "export": 0.12,
+    "electricity_offpeak": 0.15
+  },
+  "carbon": {
+    "gas": 0.183,
+    "electricity": 0.207,
+    "electricity_offpeak": 0.207
+  },
+  "u_values": {
+    "wall": {
+      "cavity_unfilled": 1.5,
+      "cavity_filled": 0.55,
+      "solid": 2.1,
+      "solid_insulated": 0.3,
+      "timber": 0.45
+    },
+    "loft_by_mm": {
+      "0": 2.3,
+      "50": 0.68,
+      "100": 0.4,
+      "150": 0.3,
+      "200": 0.21,
+      "270": 0.16,
+      "300": 0.14
+    },
+    "glazing": {
+      "single": 4.8,
+      "double_old": 2.8,
+      "double_new": 1.4,
+      "triple": 0.9
+    },
+    "floor": {
+      "suspended_uninsulated": 0.7,
+      "suspended_insulated": 0.25,
+      "solid_uninsulated": 0.6,
+      "solid_insulated": 0.25
+    }
+  },
+  "heating": {
+    "gas_boiler_old": {
+      "efficiency": 0.75,
+      "fuel": "gas"
+    },
+    "gas_boiler_condensing": {
+      "efficiency": 0.89,
+      "fuel": "gas"
+    },
+    "electric_storage": {
+      "efficiency": 1.0,
+      "fuel": "electricity_offpeak"
+    },
+    "heat_pump": {
+      "efficiency": 3.0,
+      "fuel": "electricity"
+    }
+  },
+  "measures": {
+    "loft_insulation": {
+      "label": "Loft insulation to 270 mm",
+      "sets": {
+        "loft_mm": 270
+      },
+      "per_m2": 12,
+      "area": "roof",
+      "only_if": {
+        "roof_space": [
+          "loft"
+        ]
+      },
+      "life_years": 40,
+      "stage": "fabric",
+      "disruption": "low"
+    },
+    "cavity_wall": {
+      "label": "Cavity wall insulation",
+      "sets": {
+        "wall": "cavity_filled"
+      },
+      "per_m2": 20,
+      "area": "wall",
+      "only_if": {
+        "wall": [
+          "cavity_unfilled"
+        ]
+      },
+      "life_years": 40,
+      "stage": "fabric",
+      "disruption": "low"
+    },
+    "solid_wall": {
+      "label": "Solid wall insulation (internal or external)",
+      "sets": {
+        "wall": "solid_insulated"
+      },
+      "per_m2": 120,
+      "area": "wall",
+      "only_if": {
+        "wall": [
+          "solid"
+        ]
+      },
+      "life_years": 36,
+      "stage": "fabric",
+      "disruption": "high"
+    },
+    "draught_proofing": {
+      "label": "Draught-proofing",
+      "sets": {
+        "air_changes": 0.7
+      },
+      "fixed": 400,
+      "life_years": 10,
+      "stage": "fabric",
+      "disruption": "low"
+    },
+    "floor_insulation": {
+      "label": "Suspended floor insulation",
+      "sets": {
+        "floor": "suspended_insulated"
+      },
+      "per_m2": 45,
+      "area": "floor",
+      "only_if": {
+        "floor": [
+          "suspended_uninsulated"
+        ]
+      },
+      "life_years": 40,
+      "stage": "fabric",
+      "disruption": "medium"
+    },
+    "glazing": {
+      "label": "New double glazing",
+      "sets": {
+        "glazing": "double_new"
+      },
+      "per_m2": 450,
+      "area": "window",
+      "only_if": {
+        "glazing": [
+          "single",
+          "double_old"
+        ]
+      },
+      "life_years": 30,
+      "stage": "fabric",
+      "disruption": "medium"
+    },
+    "condensing_boiler": {
+      "label": "Condensing gas boiler",
+      "sets": {
+        "heating": "gas_boiler_condensing"
+      },
+      "fixed": 2800,
+      "only_if": {
+        "heating": [
+          "gas_boiler_old"
+        ]
+      },
+      "life_years": 15,
+      "stage": "heating",
+      "disruption": "medium"
+    },
+    "heat_pump": {
+      "label": "Air-source heat pump",
+      "sets": {
+        "heating": "heat_pump"
+      },
+      "fixed": 11000,
+      "only_if": {
+        "heating": [
+          "gas_boiler_old",
+          "gas_boiler_condensing",
+          "electric_storage"
+        ]
+      },
+      "life_years": 20,
+      "stage": "heating",
+      "disruption": "high"
+    },
+    "solar_pv": {
+      "label": "Solar PV, 4 kW",
+      "sets": {
+        "solar_pv_kw": 4.0
+      },
+      "fixed": 6500,
+      "life_years": 25,
+      "stage": "generation",
+      "disruption": "low",
+      "only_if": {
+        "roof_space": [
+          "loft",
+          "flat",
+          "room_in_roof"
+        ]
+      }
+    }
+  },
+  "intermittency": 0.8,
+  "exposed_wall_share": {
+    "detached": 1.0,
+    "semi": 0.75,
+    "end_terrace": 0.75,
+    "mid_terrace": 0.5,
+    "flat": 0.5
+  }
+}
