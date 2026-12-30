@@ -5,6 +5,7 @@ system's efficiency. It is the same arithmetic as a simplified SAP/RdSAP fabric 
 to check by hand. Every default (U-values, degree-days, prices, carbon factors, measure costs) is an input in
 `defaults.json`; the shipped values are illustrative and should be replaced with a survey and current tariffs.
 """
+
 from __future__ import annotations
 
 import json
@@ -17,37 +18,46 @@ DEFAULTS = json.loads((Path(__file__).with_name("defaults.json")).read_text())
 
 @dataclass
 class Home:
-    floor_area: float                 # m², all floors
+    floor_area: float  # m², all floors
     storeys: int = 2
-    wall: str = "cavity_unfilled"     # cavity_unfilled | cavity_filled | solid | timber
-    loft_mm: int = 100                # loft insulation depth
-    glazing: str = "double_old"       # single | double_old | double_new | triple
+    wall: str = "cavity_unfilled"  # cavity_unfilled | cavity_filled | solid | timber
+    loft_mm: int = 100  # loft insulation depth
+    glazing: str = "double_old"  # single | double_old | double_new | triple
     floor: str = "suspended_uninsulated"
-    heating: str = "gas_boiler_old"   # gas_boiler_old | gas_boiler_condensing | electric_storage | heat_pump
-    air_changes: float = 1.0          # per hour (draughty ~1.5, average ~1.0, tight ~0.5)
-    roof_space: str = "loft"          # loft | flat | room_in_roof | none (a flat with a flat above)
-    built_form: str = "semi"          # detached | semi | end_terrace | mid_terrace | flat
-    ground_floor: bool = True         # False for a flat above another flat
+    heating: str = "gas_boiler_old"  # gas_boiler_old | gas_boiler_condensing | electric_storage | heat_pump
+    air_changes: float = 1.0  # per hour (draughty ~1.5, average ~1.0, tight ~0.5)
+    roof_space: str = "loft"  # loft | flat | room_in_roof | none (a flat with a flat above)
+    built_form: str = "semi"  # detached | semi | end_terrace | mid_terrace | flat
+    ground_floor: bool = True  # False for a flat above another flat
     region: str = "Glasgow"
     solar_pv_kw: float = 0.0
-    tariff: dict = field(default_factory=dict)   # overrides for prices
+    tariff: dict = field(default_factory=dict)  # overrides for prices
 
 
 def geometry(h: Home) -> dict[str, float]:
     """Rough element areas for a typical UK house of this floor area (the same proportions RdSAP assumes)."""
     footprint = h.floor_area / h.storeys
-    perimeter = 4 * footprint ** 0.5 * 1.1
+    perimeter = 4 * footprint**0.5 * 1.1
     wall_gross = perimeter * 2.5 * h.storeys
     window = 0.18 * h.floor_area
-    return {"floor": footprint, "roof": footprint, "window": window, "wall": max(0.0, wall_gross - window),
-            "volume": h.floor_area * 2.5}
+    return {
+        "floor": footprint,
+        "roof": footprint,
+        "window": window,
+        "wall": max(0.0, wall_gross - window),
+        "volume": h.floor_area * 2.5,
+    }
 
 
 def u_values(h: Home, d: dict = DEFAULTS) -> dict[str, float]:
     u = d["u_values"]
     loft = min(u["loft_by_mm"], key=lambda k: abs(int(k) - h.loft_mm))
-    return {"wall": u["wall"][h.wall], "roof": u["loft_by_mm"][loft], "window": u["glazing"][h.glazing],
-            "floor": u["floor"][h.floor]}
+    return {
+        "wall": u["wall"][h.wall],
+        "roof": u["loft_by_mm"][loft],
+        "window": u["glazing"][h.glazing],
+        "floor": u["floor"][h.floor],
+    }
 
 
 def heat_loss_w_per_k(h: Home, d: dict = DEFAULTS) -> float:
@@ -79,8 +89,14 @@ def annual(h: Home, d: dict = DEFAULTS) -> dict[str, float]:
     elec_kwh = delivered if fuel.startswith("electricity") else 0.0
     cost = delivered * prices[fuel] - pv_used * prices["electricity"] - (pv - pv_used) * prices["export"]
     carbon = delivered * d["carbon"][fuel] - pv * d["carbon"]["electricity"]
-    return {"heat_demand_kwh": demand, "delivered_kwh": delivered, "electric_heating_kwh": elec_kwh,
-            "pv_kwh": pv, "bill_gbp": cost, "carbon_kg": carbon}
+    return {
+        "heat_demand_kwh": demand,
+        "delivered_kwh": delivered,
+        "electric_heating_kwh": elec_kwh,
+        "pv_kwh": pv,
+        "bill_gbp": cost,
+        "carbon_kg": carbon,
+    }
 
 
 def apply(h: Home, measure: str) -> Home:
@@ -103,9 +119,11 @@ def applicable(h: Home, measure: str) -> bool:
         if getattr(h, k) not in allowed:
             return False
     sets = m["sets"]
-    return not all(getattr(h, k) == v for k, v in sets.items() if k not in ("solar_pv_kw", "air_changes")) or \
-        ("solar_pv_kw" in sets and h.solar_pv_kw < sets["solar_pv_kw"]) or \
-        ("air_changes" in sets and h.air_changes > sets["air_changes"])
+    return (
+        not all(getattr(h, k) == v for k, v in sets.items() if k not in ("solar_pv_kw", "air_changes"))
+        or ("solar_pv_kw" in sets and h.solar_pv_kw < sets["solar_pv_kw"])
+        or ("air_changes" in sets and h.air_changes > sets["air_changes"])
+    )
 
 
 def cost(h: Home, measure: str) -> float:

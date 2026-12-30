@@ -1,0 +1,238 @@
+{
+ "summary": {
+  "homes": 8,
+  "plan_steps": 23,
+  "robust_steps": 19,
+  "robust_share": 0.826
+ },
+ "homes": {
+  "pre-1919 solid mid-terrace": {
+   "base_plan": [
+    "draught_proofing",
+    "loft_insulation",
+    "solid_wall",
+    "floor_insulation",
+    "solar_pv"
+   ],
+   "chosen": {
+    "draught_proofing": 1.0,
+    "loft_insulation": 1.0,
+    "solid_wall": 1.0,
+    "solar_pv": 1.0,
+    "floor_insulation": 0.92,
+    "glazing": 0.45666666666666667,
+    "condensing_boiler": 0.02
+   },
+   "first": {
+    "draught_proofing": 0.9733333333333334,
+    "loft_insulation": 0.02666666666666667
+   },
+   "robust_steps": 5,
+   "saving_gbp_p5_p50_p95": [
+    1072.4,
+    1611.5,
+    2296.3
+   ],
+   "payback_p5_p50_p95": [
+    8.9,
+    12.4,
+    16.9
+   ]
+  },
+  "1930s semi, unfilled cavity": {
+   "base_plan": [
+    "draught_proofing",
+    "cavity_wall",
+    "loft_insulation",
+    "floor_insulation",
+    "solar_pv"
+   ],
+   "chosen": {
+    "cavity_wall": 1.0,
+    "loft_insulation": 1.0,
+    "solar_pv": 1.0,
+    "draught_proofing": 0.9566666666666667,
+    "floor_insulation": 0.92,
+    "condensing_boiler": 0.19666666666666666,
+    "glazing": 0.006666666666666667
+   },
+   "first": {
+    "draught_proofing": 0.8166666666666667,
+    "cavity_wall": 0.18,
+    "loft_insulation": 0.0033333333333333335
+   },
+   "robust_steps": 5,
+   "saving_gbp_p5_p50_p95": [
+    885.0,
+    1309.9,
+    1892.6
+   ],
+   "payback_p5_p50_p95": [
+    6.4,
+    9.0,
+    13.4
+   ]
+  },
+  "1970s semi, filled cavity": {
+   "base_plan": [
+    "draught_proofing",
+    "loft_insulation",
+    "solar_pv"
+   ],
+   "chosen": {
+    "solar_pv": 1.0,
+    "loft_insulation": 0.8033333333333333,
+    "draught_proofing": 0.7
+   },
+   "first": {
+    "draught_proofing": 0.7,
+    "loft_insulation": 0.23,
+    "solar_pv": 0.07
+   },
+   "robust_steps": 1,
+   "saving_gbp_p5_p50_p95": [
+    461.6,
+    670.1,
+    901.0
+   ],
+   "payback_p5_p50_p95": [
+    7.4,
+    10.7,
+    16.1
+   ]
+  },
+  "1990s detached": {
+   "base_plan": [
+    "draught_proofing",
+    "solar_pv"
+   ],
+   "chosen": {
+    "solar_pv": 1.0,
+    "draught_proofing": 0.65,
+    "loft_insulation": 0.25333333333333335
+   },
+   "first": {
+    "draught_proofing": 0.65,
+    "solar_pv": 0.2866666666666667,
+    "loft_insulation": 0.06333333333333334
+   },
+   "robust_steps": 1,
+   "saving_gbp_p5_p50_p95": [
+    446.6,
+    661.4,
+    917.9
+   ],
+   "payback_p5_p50_p95": [
+    7.1,
+    10.5,
+    15.7
+   ]
+  },
+  "1960s bungalow": {
+   "base_plan": [
+    "draught_proofing",
+    "cavity_wall",
+    "loft_insulation",
+    "solar_pv"
+   ],
+   "chosen": {
+    "cavity_wall": 1.0,
+    "loft_insulation": 1.0,
+    "solar_pv": 1.0,
+    "draught_proofing": 0.9166666666666666,
+    "condensing_boiler": 0.17,
+    "glazing": 0.006666666666666667
+   },
+   "first": {
+    "draught_proofing": 0.7,
+    "cavity_wall": 0.15,
+    "loft_insulation": 0.15
+   },
+   "robust_steps": 4,
+   "saving_gbp_p5_p50_p95": [
+    853.1,
+    1217.3,
+    1718.0
+   ],
+   "payback_p5_p50_p95": [
+    5.4,
+    8.0,
+    12.0
+   ]
+  },
+  "tenement flat, solid walls": {
+   "base_plan": [
+    "draught_proofing",
+    "solid_wall"
+   ],
+   "chosen": {
+    "solid_wall": 1.0,
+    "draught_proofing": 0.9033333333333333,
+    "glazing": 0.006666666666666667
+   },
+   "first": {
+    "draught_proofing": 0.9033333333333333,
+    "solid_wall": 0.09666666666666666
+   },
+   "robust_steps": 2,
+   "saving_gbp_p5_p50_p95": [
+    260.3,
+    422.7,
+    629.6
+   ],
+   "payback_p5_p50_p95": [
+    7.2,
+    12.1,
+    20.6
+   ]
+  },
+  "electric storage flat": {
+   "base_plan": [
+    "draught_proofing"
+   ],
+   "chosen": {
+    "draught_proofing": 0.7433333333333333,
+    "glazing": 0.16,
+    "heat_pump": 0.02
+   },
+   "first": {
+    "draught_proofing": 0.7433333333333333,
+    "glazing": 0.03666666666666667,
+    "heat_pump": 0.0033333333333333335
+   },
+   "robust_steps": 0,
+   "saving_gbp_p5_p50_p95": [
+    58.3,
+    141.5,
+    381.5
+   ],
+   "payback_p5_p50_p95": [
+    1.8,
+    4.0,
+    20.2
+   ]
+  },
+  "2010s end-terrace": {
+   "base_plan": [
+    "solar_pv"
+   ],
+   "chosen": {
+    "solar_pv": 1.0
+   },
+   "first": {
+    "solar_pv": 1.0
+   },
+   "robust_steps": 1,
+   "saving_gbp_p5_p50_p95": [
+    434.0,
+    563.7,
+    733.9
+   ],
+   "payback_p5_p50_p95": [
+    7.5,
+    11.4,
+    17.1
+   ]
+  }
+ }
+}

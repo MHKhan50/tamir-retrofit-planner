@@ -18,15 +18,22 @@ def test_heat_loss_by_hand():
     h = Home(floor_area=100, storeys=2, built_form="detached", air_changes=1.0)
     g = geometry(h)
     u = DEFAULTS["u_values"]
-    expect = (u["wall"]["cavity_unfilled"] * g["wall"] + u["loft_by_mm"]["100"] * g["roof"]
-              + u["glazing"]["double_old"] * g["window"] + u["floor"]["suspended_uninsulated"] * g["floor"]
-              + 0.33 * 1.0 * g["volume"])
+    expect = (
+        u["wall"]["cavity_unfilled"] * g["wall"]
+        + u["loft_by_mm"]["100"] * g["roof"]
+        + u["glazing"]["double_old"] * g["window"]
+        + u["floor"]["suspended_uninsulated"] * g["floor"]
+        + 0.33 * 1.0 * g["volume"]
+    )
     assert heat_loss_w_per_k(h) == pytest.approx(expect)
 
 
 def test_party_walls_and_shared_floors_lose_nothing():
-    assert heat_loss_w_per_k(semi(built_form="mid_terrace")) < heat_loss_w_per_k(semi(built_form="semi")) \
+    assert (
+        heat_loss_w_per_k(semi(built_form="mid_terrace"))
+        < heat_loss_w_per_k(semi(built_form="semi"))
         < heat_loss_w_per_k(semi(built_form="detached"))
+    )
     flat = semi(built_form="flat", roof_space="none", ground_floor=False)
     assert heat_loss_w_per_k(flat) < heat_loss_w_per_k(semi(built_form="flat"))
 
@@ -49,7 +56,8 @@ def test_measure_applicability():
 
 def test_wall_cost_uses_exposed_wall_only():
     assert cost(semi(built_form="mid_terrace"), "cavity_wall") == pytest.approx(
-        cost(semi(built_form="detached"), "cavity_wall") * 0.5)
+        cost(semi(built_form="detached"), "cavity_wall") * 0.5
+    )
 
 
 def test_fabric_first_and_one_heating_system():
@@ -76,7 +84,20 @@ def test_budget_and_grants():
 
 
 def test_cli(tmp_path):
-    assert main(["plan", str(EX / "glasgow-semi.json"), "--goal", "carbon", "--grant", "heat_pump=7500",
-                 "--out", str(tmp_path)]) == 0
+    assert (
+        main(
+            [
+                "plan",
+                str(EX / "glasgow-semi.json"),
+                "--goal",
+                "carbon",
+                "--grant",
+                "heat_pump=7500",
+                "--out",
+                str(tmp_path),
+            ]
+        )
+        == 0
+    )
     text = (tmp_path / "plan.md").read_text()
     assert "Air-source heat pump" in text and "£7,500" in text

@@ -38,6 +38,34 @@ Unfilled cavity walls, 100 mm loft, old double glazing, a 75%-efficient gas boil
 The same planner on a mid-floor tenement flat with solid walls and storage heaters (`tenement-solid.json`,
 £12,000 budget) picks draught-proofing, solid-wall insulation and new double glazing.
 
+## How sure is a plan?
+
+No survey knows a home's real U-values, air-tightness or future prices exactly. `tamir plan` therefore recomputes the
+plan 300 times (`--robustness`), drawing every uncertain input from a wide range: U-values ±25%, air changes ±35%,
+degree-days ±10%, prices ±30%, installed costs ±30%, heat-pump seasonal COP 2.5–3.5. Each step gets a verdict:
+*safe* (in ≥ 90% of draws), *likely*, *depends on the survey*, or *rarely pays back*, and the bill saving gets a 90%
+range instead of one number.
+
+Across eight common UK home types (`eval/robustness_bench.py`, 2 seconds), 19 of the 23 recommended steps
+(83%) hold in at least 90% of the draws:
+
+| Home type | Steps in plan | Robust steps | Yearly saving, median (90% range) |
+|---|---|---|---|
+| pre-1919 solid mid-terrace | 5 | 5 | £1,612 (£1,072–£2,296) |
+| 1930s semi, unfilled cavity | 5 | 5 | £1,310 (£885–£1,893) |
+| 1970s semi, filled cavity | 3 | 1 | £670 (£462–£901) |
+| 1990s detached | 2 | 1 | £661 (£447–£918) |
+| 1960s bungalow | 4 | 4 | £1,217 (£853–£1,718) |
+| tenement flat, solid walls | 2 | 2 | £423 (£260–£630) |
+| electric storage flat | 1 | 0 | £142 (£58–£382) |
+| 2010s end-terrace | 1 | 1 | £564 (£434–£734) |
+
+![Which recommendations survive uncertainty](figures/robustness.png)
+
+The steps that do not hold are useful information, not a failure: draught-proofing a home that is already fairly
+tight, or topping up a 150 mm loft, depends on numbers a blower-door test or a loft inspection would settle, so the
+plan says to measure before spending.
+
 ## Your own home
 
 Copy an example and set: floor area, storeys, built form (detached, semi, end or mid terrace, flat), wall type, loft
@@ -49,7 +77,9 @@ and amounts change (for example the Boiler Upgrade Scheme in England and Wales, 
 
 - A simplified steady-state model, not a full SAP or dynamic simulation: good for ordering measures and rough
   savings, not for an EPC rating or a heat-pump sizing.
-- The shipped prices, costs and degree-days are illustrative; results move with them.
+- The shipped prices, costs and degree-days are illustrative; results move with them (the robustness check shows
+  how much).
+- The uncertainty ranges are judgement, not measured distributions; set them in `tamir.uncertainty.RANGES`.
 - Interactions such as ventilation needs after airtightness, condensation risk with solid-wall insulation, or
   listed-building rules need a retrofit assessor.
 
@@ -58,7 +88,8 @@ and amounts change (for example the Boiler Upgrade Scheme in England and Wales, 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-ruff check src tests figures && pytest -q
+ruff check src tests figures eval && pytest -q
+python eval/robustness_bench.py           # robustness across eight home types, 2 seconds
 ```
 
 ## Authors
