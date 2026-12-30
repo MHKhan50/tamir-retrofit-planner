@@ -1,0 +1,112 @@
+{
+ "as_of": "December 2026",
+ "_note": "Main UK schemes for owner-occupiers, simplified. Amounts and rules change; check the scheme's page before deciding. Edit this file or pass your own with --grants-file. \"full\" means the scheme can fund the whole measure for an eligible household.",
+ "schemes": [
+  {
+   "name": "Boiler Upgrade Scheme",
+   "nations": [
+    "England",
+    "Wales"
+   ],
+   "owner_only": false,
+   "measures": {
+    "heat_pump": 7500
+   },
+   "summary": "£7,500 off an air- or ground-source heat pump, claimed by an MCS installer",
+   "url": "https://www.gov.uk/apply-boiler-upgrade-scheme"
+  },
+  {
+   "name": "Home Energy Scotland Grant and Loan",
+   "nations": [
+    "Scotland"
+   ],
+   "owner_only": true,
+   "measures": {
+    "heat_pump": 7500,
+    "solid_wall": 7500,
+    "cavity_wall": 7500,
+    "loft_insulation": 7500,
+    "floor_insulation": 7500,
+    "glazing": 7500,
+    "draught_proofing": 7500
+   },
+   "rural_uplift": 1500,
+   "summary": "grant for a heat pump (rural uplift) and for insulation up to 75% of cost within caps; interest-free loan for the rest and for solar PV",
+   "url": "https://www.homeenergyscotland.org/funding/grants-loans",
+   "max_share": 0.75,
+   "share_applies_to": [
+    "solid_wall",
+    "cavity_wall",
+    "loft_insulation",
+    "floor_insulation",
+    "glazing",
+    "draught_proofing"
+   ],
+   "_note": "the insulation cap is shared across measures in the real scheme; here each measure is capped on its own"
+  },
+  {
+   "name": "ECO4",
+   "nations": [
+    "England",
+    "Wales",
+    "Scotland"
+   ],
+   "low_income": true,
+   "measures": {
+    "loft_insulation": "full",
+    "cavity_wall": "full",
+    "solid_wall": "full",
+    "floor_insulation": "full",
+    "heat_pump": "full",
+    "solar_pv": "full",
+    "draught_proofing": "full"
+   },
+   "summary": "energy suppliers fund much or all of the work for low-income households in homes rated D–G",
+   "url": "https://www.ofgem.gov.uk/environmental-and-social-schemes/energy-company-obligation-eco"
+  },
+  {
+   "name": "Great British Insulation Scheme",
+   "nations": [
+    "England",
+    "Wales",
+    "Scotland"
+   ],
+   "measures": {
+    "loft_insulation": "full",
+    "cavity_wall": "full"
+   },
+   "summary": "one insulation measure for homes in council tax bands A–D (England), A–E (Scotland and Wales)",
+   "url": "https://www.gov.uk/apply-great-british-insulation-scheme"
+  },
+  {
+   "name": "Warm Homes: Local Grant",
+   "nations": [
+    "England"
+   ],
+   "low_income": true,
+   "measures": {
+    "heat_pump": "full",
+    "solar_pv": "full",
+    "solid_wall": 15000,
+    "loft_insulation": 15000
+   },
+   "summary": "council-run funding for low-income households in homes rated D–G",
+   "url": "https://www.gov.uk/government/publications/warm-homes-local-grant"
+  },
+  {
+   "name": "Nest",
+   "nations": [
+    "Wales"
+   ],
+   "low_income": true,
+   "measures": {
+    "heat_pump": "full",
+    "loft_insulation": "full",
+    "cavity_wall": "full",
+    "solid_wall": "full"
+   },
+   "summary": "free improvements for low-income households (Welsh Government)",
+   "url": "https://nest.gov.wales"
+  }
+ ]
+}

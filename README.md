@@ -24,6 +24,32 @@ tamir plan examples/tenement-solid.json --budget 12000
 The page runs only on your computer and needs the private link printed in the window; nothing is uploaded anywhere.
 It is built from the command line, so it always offers exactly what the tool can do.
 
+## Full report, grants and more
+
+```bash
+tamir report examples/glasgow-semi.json --budget 15000 --nation Scotland --urdu      # report.md, bills.svg, band.svg
+tamir calibrate examples/glasgow-semi.json --meter examples/meter-gas.csv           # or --gas-kwh 14500 from bills
+tamir size examples/glasgow-semi.json                                               # heat pump size to ask about
+tamir quote examples/glasgow-semi.json --measure heat_pump --price 12500
+tamir battery out/home_calibrated.json --kwh 5 --offpeak 0.08
+tamir epc "M1 1AA" --pick 3                                                         # England and Wales register
+tamir portfolio examples/portfolio --budget 15000                                   # several homes, best value first
+```
+
+| Part | What it does |
+|---|---|
+| Best plan for the budget | checks every combination of measures (one heating system), so a cheap step never blocks a better one |
+| Grants | Boiler Upgrade Scheme, Home Energy Scotland (75% caps, rural uplift), ECO4, Great British Insulation Scheme, Warm Homes: Local Grant, Nest; in a dated file (`grants.json`) you can edit or replace |
+| Money | simple and discounted payback and NPV (3.5% Green Book rate, prices rising 2% a year) with energy prices 20% lower and 30% higher |
+| Real house | `calibrate` scales heating demand to match bills or a smart-meter export (Octopus, Glow and similar CSVs), saved as `demand_factor` |
+| Heat pump size | design heat loss at the region's design outdoor temperature; MCS installers still do the room-by-room calculation |
+| Checks | moisture and ventilation (PAS 2035 thinking), listed buildings and conservation areas, quotes against typical costs |
+| EPC band | a rough SAP 2012 score before and after (heating, hot water, lighting at SAP prices); not an EPC |
+| Region | from the postcode area (`tamir postcode G12 8QQ`) |
+
+The EPC lookup needs a free key from epc.opendatacommunities.org in `EPC_EMAIL` and `EPC_KEY`. Scotland's register
+has no open API, so Scottish homes start from a home file.
+
 ## How it works
 
 | Part | Method |

@@ -32,6 +32,7 @@ class Home:
     region: str = "Glasgow"
     solar_pv_kw: float = 0.0
     tariff: dict = field(default_factory=dict)  # overrides for prices
+    demand_factor: float = 1.0  # set by calibrating against real bills or meter data (tamir calibrate)
 
 
 def geometry(h: Home) -> dict[str, float]:
@@ -78,7 +79,7 @@ def heat_loss_w_per_k(h: Home, d: dict = DEFAULTS) -> float:
 def annual(h: Home, d: dict = DEFAULTS) -> dict[str, float]:
     """Delivered energy (kWh), bill (£) and carbon (kg CO₂e) for space heating plus a fixed hot-water share, less PV."""
     hdd = d["degree_days"][h.region]
-    demand = heat_loss_w_per_k(h, d) * hdd * 24 / 1000 * d["intermittency"]  # kWh of heat
+    demand = heat_loss_w_per_k(h, d) * hdd * 24 / 1000 * d["intermittency"] * h.demand_factor  # kWh of heat
     hot_water = d["hot_water_kwh_per_m2"] * h.floor_area
     sys = d["heating"][h.heating]
     delivered = (demand + hot_water) / sys["efficiency"]

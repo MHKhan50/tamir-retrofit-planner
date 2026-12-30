@@ -28,7 +28,10 @@ def main(argv=None) -> int:
         help="recompute the plan this many times under input uncertainty (0 to skip)",
     )
     a.add_argument("--out", type=Path, default=Path("out"))
+    _more_parsers(sub)
     args = p.parse_args(argv)
+    if args.cmd != "plan":
+        return _more(args)
     home = Home(**json.loads(args.home.read_text()))
     grants = {k: float(v) for k, v in (g.split("=", 1) for g in args.grant)}
     steps = plan(home, args.budget, args.goal, grants)
@@ -50,6 +53,117 @@ def main(argv=None) -> int:
         )
     (args.out / "plan.md").write_text(text, encoding="utf-8")
     print(f"{len(steps)} measures; written to {args.out}/plan.md")
+    return 0
+
+
+NATIONS = ("England", "Scotland", "Wales", "Northern Ireland")
+
+
+def _more_parsers(sub) -> None:
+    r = sub.add_parser("report", help="best plan for the budget with grants, price scenarios, heat pump size, "
+                       "damp and permission notes, and a rough EPC band before and after")
+    r.add_argument("home", type=Path)
+    r.add_argument("--budget", type=float, default=15000)
+    r.add_argument("--goal", choices=("money", "carbon"), default="money")
+    r.add_argument("--nation", choices=NATIONS, default="Scotland")
+    r.add_argument("--low-income", action="store_true", help="receives a qualifying benefit (ECO4, Warm Homes, Nest)")
+    r.add_argument("--rural", action="store_true")
+    r.add_argument("--status", default="", help="listed, conservation area, or empty")
+    r.add_argument("--urdu", action="store_true", help="add a summary in Urdu")
+    r.add_argument("--out", type=Path, default=Path("out"))
+    cb = sub.add_parser("calibrate", help="match the model to real bills or meter data; writes the calibrated home")
+    cb.add_argument("home", type=Path)
+    cb.add_argument("--gas-kwh", type=float, help="yearly gas use from bills")
+    cb.add_argument("--electric-kwh", type=float, help="yearly electric heating use")
+    cb.add_argument("--meter", type=Path, help="smart-meter CSV export for the heating fuel (a full year is best)")
+    cb.add_argument("--out", type=Path, default=Path("out"))
+    sz = sub.add_parser("size", help="design heat loss and the heat pump size to ask installers about")
+    sz.add_argument("home", type=Path)
+    sz.add_argument("--inside", type=float, default=21.0)
+    q = sub.add_parser("quote", help="compare an installer's quote with the typical cost")
+    q.add_argument("home", type=Path)
+    q.add_argument("--measure", required=True)
+    q.add_argument("--price", type=float, required=True)
+    b = sub.add_parser("battery", help="what a home battery would save")
+    b.add_argument("home", type=Path)
+    b.add_argument("--kwh", type=float, default=5.0)
+    b.add_argument("--price", type=float, default=4000.0)
+    b.add_argument("--offpeak", type=float, help="night price in £/kWh on a time-of-use tariff")
+    e = sub.add_parser("epc", help="look up EPC records for a postcode (England and Wales; needs EPC_EMAIL, EPC_KEY)")
+    e.add_argument("postcode")
+    e.add_argument("--pick", type=int, help="write home.json from record N of the list")
+    e.add_argument("--out", type=Path, default=Path("out"))
+    pc = sub.add_parser("postcode", help="the weather region used for a postcode")
+    pc.add_argument("postcode")
+    pf = sub.add_parser("portfolio", help="several homes (a folder of home JSON files) ranked by saving per pound")
+    pf.add_argument("folder", type=Path)
+    pf.add_argument("--budget", type=float, default=15000)
+    pf.add_argument("--nation", choices=NATIONS, default="Scotland")
+    pf.add_argument("--out", type=Path, default=Path("out"))
+
+
+def _more(a) -> int:
+    from dataclasses import asdict
+
+    from . import extras as x
+
+    if a.cmd == "postcode":
+        print(x.region_for(a.postcode))
+        return 0
+    if a.cmd == "epc":
+        rows = x.epc_lookup(a.postcode)
+        for i, r in enumerate(rows):
+            print(f"{i}: {r.get('address')}  band {r.get('current-energy-rating')}  "
+                  f"{r.get('total-floor-area')} m²  {r.get('inspection-date')}")
+        if a.pick is not None:
+            a.out.mkdir(parents=True, exist_ok=True)
+            (a.out / "home.json").write_text(json.dumps(asdict(x.home_from_epc(rows[a.pick])), indent=1))
+            print(f"written to {a.out}/home.json; check it against the house")
+        return 0
+    if a.cmd == "portfolio":
+        homes = {f.stem: Home(**json.loads(f.read_text())) for f in sorted(a.folder.glob("*.json"))}
+        rows = x.portfolio(homes, a.budget, nation=a.nation)
+        a.out.mkdir(parents=True, exist_ok=True)
+        lines = ["| Home | Measures | Net cost | Yearly saving | Band | £ saved per £ |", "|---|---|---|---|---|---|"]
+        lines += [f"| {r['home']} | {r['measures']} | £{r['net_cost']:,} | £{r['saving_gbp']:,} | {r['band']} | "
+                  f"{r['per_pound']} |" for r in rows]
+        (a.out / "portfolio.md").write_text("# Portfolio\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
+        print("\n".join(lines))
+        return 0
+    home = Home(**json.loads(a.home.read_text()))
+    if a.cmd == "report":
+        r = x.full_report(home, a.budget, a.goal, a.nation, a.low_income, a.rural, a.status,
+                          "ur" if a.urdu else "en")
+        a.out.mkdir(parents=True, exist_ok=True)
+        (a.out / "report.md").write_text(x.report_md(home, r), encoding="utf-8")
+        (a.out / "bills.svg").write_text(x.bills_svg(home, r["plan"]["measures"]), encoding="utf-8")
+        (a.out / "band.svg").write_text(x.band_svg(r["band_before"], r["band_after"]), encoding="utf-8")
+        print(f"{len(r['plan']['measures'])} measures, net about £{r['plan']['net_cost']:,}, saving about "
+              f"£{r['saving_gbp']:,} a year, band {r['band_before'][1]} → {r['band_after'][1]}; "
+              f"written to {a.out}/report.md")
+    elif a.cmd == "calibrate":
+        gas, elec = a.gas_kwh, a.electric_kwh
+        if a.meter:
+            m = x.meter_csv(a.meter)
+            print(f"meter: {m['kwh_per_year']} kWh a year ({m['days']} days of data), night baseload "
+                  f"{m['night_baseload_kw']} kW")
+            if x.DEFAULTS["heating"][home.heating]["fuel"] == "gas":
+                gas = gas or m["kwh_per_year"]
+            else:
+                elec = elec or m["kwh_per_year"]
+        h2, info = x.calibrate(home, gas, elec)
+        a.out.mkdir(parents=True, exist_ok=True)
+        (a.out / "home_calibrated.json").write_text(json.dumps(asdict(h2), indent=1))
+        print(f"model {info['model_kwh']} kWh vs real {info['real_kwh']} kWh ({info['off_by_pct']:+}%); "
+              f"demand factor {info['demand_factor']}; written to {a.out}/home_calibrated.json")
+        if info["note"]:
+            print("note:", info["note"])
+    elif a.cmd == "size":
+        print(json.dumps(x.heat_pump_size(home, a.inside), indent=1, ensure_ascii=False))
+    elif a.cmd == "quote":
+        print(json.dumps(x.check_quote(home, a.measure, a.price), indent=1))
+    elif a.cmd == "battery":
+        print(json.dumps(x.battery(home, a.kwh, a.price, a.offpeak), indent=1))
     return 0
 
 
