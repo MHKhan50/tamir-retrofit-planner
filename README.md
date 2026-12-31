@@ -129,6 +129,29 @@ ruff check src tests figures eval && pytest -q
 python eval/robustness_bench.py           # robustness across eight home types, 2 seconds
 ```
 
+## Year by year, and a survey page for a phone
+
+```bash
+tamir years examples/glasgow-semi.json --goal carbon --grid-decline 0.05 --factors factors.json
+tamir survey --out survey.html
+```
+
+**Year by year.** The plan's bills and carbon are recomputed for every year of the measures' life with that year's
+carbon factors and prices. `factors.json` holds the published values you have (for example each year's UK
+government conversion factor for grid electricity; the 2025 factor was about 14.5% lower than 2024's) and an
+assumed yearly change for the years after them (`grid_decline`, `electricity_growth`, `gas_growth`). The output
+gives cumulative and discounted savings (3.5%, the HM Treasury Green Book rate, by default), the payback year, and
+marks every year that rests on an assumption.
+
+![Bills and carbon saved, year by year](figures/years.png)
+
+*Glasgow semi, carbon goal, grid factor falling 5% a year, electricity prices +2% and gas +3% a year (assumed).
+The heat pump's carbon saving grows as the grid cleans, while the solar panels' saving shrinks, so the total stays
+nearly flat for this home.*
+
+**Survey page.** One HTML file that works offline on a phone: the surveyor fills in the home with the model's own
+choices, sees a rough heat loss on the spot, and saves `home.json` for `tamir plan`. Nothing is sent anywhere.
+
 ## Authors
 
 **Muzammal Hussain** — Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom

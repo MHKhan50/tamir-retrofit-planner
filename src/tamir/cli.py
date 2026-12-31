@@ -10,6 +10,31 @@ from .model import Home
 from .plan import plan, report
 
 
+def _years(args) -> int:
+    from . import years
+
+    home = Home(**json.loads(args.home.read_text()))
+    grants = {k: float(v) for k, v in (g.split("=", 1) for g in args.grant)}
+    steps = plan(home, args.budget, args.goal, grants)
+    if not steps:
+        print("the plan has no measures for this home and budget")
+        return 1
+    cfg = years.load(args.factors)
+    if args.grid_decline is not None:
+        cfg["assume"]["grid_decline"] = args.grid_decline
+    net = sum(s.cost - s.grant for s in steps)
+    rows = years.lifetime(home, [s.measure for s in steps], net, args.years, args.start, cfg, args.discount)
+    years.save(rows, args.out)
+    years.figure(rows, args.out / "years.png")
+    s = years.summary(rows, net)
+    pb = s["payback_year"] or f"not within {s['years']} years"
+    print(f"{', '.join(st.measure for st in steps)}: net £{s['net_cost']:,}; saves £{s['total_saving']:,} "
+          f"(£{s['discounted_saving']:,} discounted) and {s['carbon_saved_t']} t CO2e over {s['years']} years; "
+          f"pays back {pb}; {s['assumed_years']} year(s) use assumed factors or prices")
+    print(f"written: {args.out}/years.csv and years.png")
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="tamir", description="Home retrofit plan")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -28,8 +53,29 @@ def main(argv=None) -> int:
         help="recompute the plan this many times under input uncertainty (0 to skip)",
     )
     a.add_argument("--out", type=Path, default=Path("out"))
+    sv = sub.add_parser("survey", help="an offline survey page for a phone that saves home.json")
+    sv.add_argument("--out", type=Path, default=Path("survey.html"))
+    y = sub.add_parser("years", help="the plan year by year, with changing carbon factors and prices")
+    y.add_argument("home", type=Path)
+    y.add_argument("--budget", type=float, default=float("inf"))
+    y.add_argument("--goal", choices=("money", "carbon"), default="money")
+    y.add_argument("--grant", action="append", default=[])
+    y.add_argument("--years", type=int, default=15)
+    y.add_argument("--start", type=int, default=2027)
+    y.add_argument("--factors", type=Path, help="published factors and prices per year, and assumed changes (JSON)")
+    y.add_argument("--grid-decline", type=float, help="assumed yearly fall in the grid's carbon factor, e.g. 0.05")
+    y.add_argument("--discount", type=float, default=0.035, help="discount rate (HM Treasury Green Book: 3.5%%)")
+    y.add_argument("--out", type=Path, default=Path("out"))
     _more_parsers(sub)
     args = p.parse_args(argv)
+    if args.cmd == "years":
+        return _years(args)
+    if args.cmd == "survey":
+        from .survey import page
+
+        args.out.write_text(page(), encoding="utf-8")
+        print(f"written to {args.out}: open it on the phone (AirDrop, email or a USB cable); it works offline")
+        return 0
     if args.cmd != "plan":
         return _more(args)
     home = Home(**json.loads(args.home.read_text()))
