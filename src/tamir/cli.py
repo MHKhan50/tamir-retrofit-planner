@@ -141,6 +141,11 @@ def _more_parsers(sub) -> None:
     e.add_argument("--out", type=Path, default=Path("out"))
     pc = sub.add_parser("postcode", help="the weather region used for a postcode")
     pc.add_argument("postcode")
+    ph = sub.add_parser("photos", help="windows, boiler and loft insulation from photos (local vision model)")
+    ph.add_argument("home", help="home JSON to update")
+    ph.add_argument("photos", nargs="+", help="photos named after what they show: window.jpg, boiler.jpg, loft.jpg")
+    ph.add_argument("--model", default="qwen2.5vl:7b")
+    ph.add_argument("--out", default="")
     pf = sub.add_parser("portfolio", help="several homes (a folder of home JSON files) ranked by saving per pound")
     pf.add_argument("folder", type=Path)
     pf.add_argument("--budget", type=float, default=15000)
@@ -165,6 +170,20 @@ def _more(a) -> int:
             a.out.mkdir(parents=True, exist_ok=True)
             (a.out / "home.json").write_text(json.dumps(asdict(x.home_from_epc(rows[a.pick])), indent=1))
             print(f"written to {a.out}/home.json; check it against the house")
+        return 0
+    if a.cmd == "photos":
+        from . import photos
+        home = json.loads(Path(a.home).read_text(encoding="utf-8"))
+        found = [photos.ask(Path(f), photos.kind_of(Path(f)), a.model) for f in a.photos]
+        for f in found:
+            print(f"{f['photo']}: {f['field']} = {f['value'] or '?'} ({f['confidence']}) "
+                  + ("USED" if f["used"] else f"not used, {f['why_not']}") + (f" — {f['seen']}" if f["seen"] else ""))
+        new = photos.apply(home, found)
+        out = Path(a.out or Path(a.home).with_name(Path(a.home).stem + "_from_photos.json"))
+        notes = new.pop("_notes")
+        out.write_text(json.dumps(new, indent=1), encoding="utf-8")
+        out.with_suffix(".notes.txt").write_text("\n".join(notes) + "\n", encoding="utf-8")
+        print(f"written to {out}; check it against the house before planning")
         return 0
     if a.cmd == "portfolio":
         homes = {f.stem: Home(**json.loads(f.read_text())) for f in sorted(a.folder.glob("*.json"))}

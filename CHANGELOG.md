@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `tamir photos`: glazing, heating and loft insulation suggested from photos by a local vision model, used only when allowed and confident.
+
 All notable changes to this project, newest first.
 
 ## 2026-12-31

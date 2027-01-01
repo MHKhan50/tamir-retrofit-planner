@@ -152,6 +152,23 @@ nearly flat for this home.*
 **Survey page.** One HTML file that works offline on a phone: the surveyor fills in the home with the model's own
 choices, sees a rough heat loss on the spot, and saves `home.json` for `tamir plan`. Nothing is sent anywhere.
 
+## Reading a home from photos
+
+```bash
+ollama pull qwen2.5vl:7b
+tamir photos home.json window.jpg boiler.jpg loft.jpg        # photos named after what they show
+```
+
+A local vision model looks at each photo and suggests one field: the glazing from a window, the heating system from
+the boiler or heater, and the loft insulation depth from the loft.
+- **When a suggestion is used:** only when it is one of TAMİR's allowed values and the model's confidence is
+  medium or high.
+- **What is recorded:** every answer, with what the model saw, goes in a `.notes.txt` file next to the new home
+  file.
+- **Privacy:** nothing leaves the computer.
+
+Check the result against the house before planning, because a photo can mislead, for example about loft depth.
+
 ## Authors
 
 **Muzammal Hussain** — Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom
